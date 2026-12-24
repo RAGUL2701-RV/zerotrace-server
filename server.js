@@ -48,13 +48,27 @@ io.on('connection', (socket) => {
     socket.to(code).emit('cipher_msg', { ...data, roomCode: code });
   });
 
-  // One-click global delete ("Burn Room")
+  // One-click global delete ("Burn Room" or delete from My rooms)
   socket.on('burn_room', ({ roomCode }) => {
     const code = normalize(roomCode);
     io.to(code).emit('room_burned', { roomCode: code });
     rooms.delete(code);
     io.in(code).socketsLeave(code);
     console.log('Burned for everyone:', code);
+  });
+
+  // Clear chat for everyone in the room
+  socket.on('clear_chat', ({ roomCode }) => {
+    const code = normalize(roomCode);
+    io.to(code).emit('chat_cleared', { roomCode: code });
+    console.log('Chat cleared for everyone:', code);
+  });
+
+  // Delete selected messages for everyone in the room
+  socket.on('delete_msgs', ({ roomCode, indices }) => {
+    const code = normalize(roomCode);
+    io.to(code).emit('msgs_deleted', { roomCode: code, indices });
+    console.log('Messages deleted for everyone:', code, indices);
   });
 
   // WebRTC Audio/Video Call signaling
